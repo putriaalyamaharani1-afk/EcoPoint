@@ -28,7 +28,7 @@ public class Ecopoint {
         new Stok("Logam")
     };
 
-    // Serialization: simpan data warga, kas, dan stok ke file
+    // Serialization: buat nyiimpan data warga, kas, dan stok ke file
     static void simpan() {
         try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(FILE_DATA))) {
             out.writeObject(daftarWarga);
@@ -39,7 +39,7 @@ public class Ecopoint {
         }
     }
 
-    // Deserialization: baca data dari file (kalau file belum ada, mulai dari kosong)
+    // Deserialization: buat ngebaca data dari file (kalau file belum ada, mulai dari kosong)
     @SuppressWarnings("unchecked")
     static void muat() {
         File file = new File(FILE_DATA);

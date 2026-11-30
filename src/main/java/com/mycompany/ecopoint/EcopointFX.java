@@ -1,11 +1,12 @@
 package com.mycompany.ecopoint;
 
-import java.net.URLEncoder;                    // BARU
-import java.nio.charset.StandardCharsets;      // BARU
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.function.Function;
 import javafx.application.Application;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
@@ -17,10 +18,25 @@ import javafx.stage.Stage;
 public class EcopointFX extends Application {
     private Stage stage;
 
-    // BARU - GANTI dengan data milikmu
-    private static final String NOMOR_WA = "6285381484415";   // GANTI: awali 62, tanpa 0 dan tanpa +
-    private static final String NOMOR_DANA = "085381484415";  // GANTI: nomor DANA
-    private static final String ATAS_NAMA = "Nama Pemilik";   // GANTI: nama pemilik DANA
+    // GANTI dengan data milikmu
+    private static final String NOMOR_WA = "6288286415211";   // awali 62, tanpa 0 dan tanpa +
+    private static final String NOMOR_DANA = "+6288286415211";  // nomor DANA
+    private static final String ATAS_NAMA = "Putria Alya Maharani";   // nama pemilik DANA
+
+    // ===== warna tema (ubah di sini kalau mau ganti warna) =====
+    private static final String STYLE_LATAR = "-fx-background-color: #F1F8F3;";
+    private static final String STYLE_HEADER =
+            "-fx-background-color: #1B6B3A; -fx-padding: 14; -fx-background-radius: 8;";
+    private static final String STYLE_KARTU =
+            "-fx-background-color: white; -fx-padding: 12; -fx-background-radius: 8;"
+            + " -fx-border-color: #C8E1D0; -fx-border-radius: 8;";
+    private static final String STYLE_TOMBOL =
+            "-fx-background-color: #1B6B3A; -fx-text-fill: white; -fx-font-weight: bold;"
+            + " -fx-background-radius: 6; -fx-cursor: hand;";
+    private static final String STYLE_TOMBOL_ALT =
+            "-fx-background-color: white; -fx-text-fill: #1B6B3A; -fx-font-weight: bold;"
+            + " -fx-border-color: #1B6B3A; -fx-border-radius: 6; -fx-background-radius: 6;"
+            + " -fx-cursor: hand;";
 
     // dipakai layar petugas
     private TableView<Warga> tabel;
@@ -44,58 +60,87 @@ public class EcopointFX extends Application {
         stage.centerOnScreen();
     }
 
-    // ================= LAYAR LOGIN =================
+    private Button buatTombol(String teks) {
+        Button b = new Button(teks);
+        b.setStyle(STYLE_TOMBOL);
+        return b;
+    }
+
+    private Button buatTombolAlt(String teks) {
+        Button b = new Button(teks);
+        b.setStyle(STYLE_TOMBOL_ALT);
+        return b;
+    }
+
+    // ================= LAYAR LOGIN (satu untuk warga dan petugas) =================
 
     private void tampilkanLogin() {
-        Label judul = new Label("Ecopoint - Bank Sampah Digital");
-        judul.setFont(Font.font("System", FontWeight.BOLD, 22));
+        Label judul = new Label("Ecopoint");
+        judul.setFont(Font.font("System", FontWeight.BOLD, 32));
+        judul.setStyle("-fx-text-fill: #1B6B3A;");
+        Label subjudul = new Label("Bank Sampah Digital");
 
-        // tab login
-        ComboBox<String> cbPeran = new ComboBox<>();
-        cbPeran.getItems().addAll("Warga", "Petugas");
-        cbPeran.getSelectionModel().selectFirst();
         TextField tfUser = new TextField();
         PasswordField pfPass = new PasswordField();
-        Button btnLogin = new Button("Login");
+        Button btnLogin = buatTombol("Login");
         btnLogin.setOnAction(e -> jalankan(() ->
-                login(cbPeran.getValue(), tfUser.getText().trim(), pfPass.getText())));
-        GridPane formLogin = susunForm(new String[] { "Masuk sebagai", "Username", "Password" },
-                new Control[] { cbPeran, tfUser, pfPass }, btnLogin);
+                login(tfUser.getText().trim(), pfPass.getText())));
+        GridPane form = susunForm(new String[] { "Username", "Password" },
+                new Control[] { tfUser, pfPass }, btnLogin);
 
-        // tab daftar akun warga
+        VBox kartu = new VBox(form);
+        kartu.setStyle(STYLE_KARTU);
+
+        Button btnDaftar = buatTombolAlt("Daftar Akun Warga");
+        btnDaftar.setOnAction(e -> tampilkanDaftar());
+
+        Label catatan = new Label("Akun petugas: username petugas, password 123");
+        catatan.setStyle("-fx-text-fill: #777777;");
+
+        VBox root = new VBox(10, judul, subjudul, kartu, new Label("Belum punya akun?"),
+                btnDaftar, catatan);
+        root.setAlignment(Pos.TOP_CENTER);
+        root.setPadding(new Insets(24));
+        root.setStyle(STYLE_LATAR);
+        tampilkan(root, 480, 500);
+    }
+
+    private void tampilkanDaftar() {
+        Label judul = new Label("Daftar Akun Warga");
+        judul.setFont(Font.font("System", FontWeight.BOLD, 24));
+        judul.setStyle("-fx-text-fill: #1B6B3A;");
+
         TextField tfNama = new TextField();
         TextField tfUserBaru = new TextField();
         PasswordField pfPassBaru = new PasswordField();
-        Button btnDaftar = new Button("Daftar");
+        Button btnDaftar = buatTombol("Daftar");
         btnDaftar.setOnAction(e -> jalankan(() -> {
             daftarAkun(tfNama.getText().trim(), tfUserBaru.getText().trim(), pfPassBaru.getText());
-            tfNama.clear();
-            tfUserBaru.clear();
-            pfPassBaru.clear();
             info("Pendaftaran berhasil. Silakan login.");
+            tampilkanLogin();
         }));
-        GridPane formDaftar = susunForm(new String[] { "Nama lengkap", "Username", "Password" },
+        GridPane form = susunForm(new String[] { "Nama lengkap", "Username", "Password" },
                 new Control[] { tfNama, tfUserBaru, pfPassBaru }, btnDaftar);
 
-        TabPane tab = new TabPane();
-        tab.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
-        tab.getTabs().addAll(new Tab("Login", formLogin), new Tab("Daftar Warga", formDaftar));
+        VBox kartu = new VBox(form);
+        kartu.setStyle(STYLE_KARTU);
 
-        Label catatan = new Label("Akun petugas: username petugas, password 123");
+        Button btnKembali = buatTombolAlt("Kembali ke Login");
+        btnKembali.setOnAction(e -> tampilkanLogin());
 
-        VBox root = new VBox(12, judul, tab, catatan);
-        root.setPadding(new Insets(20));
-        tampilkan(root, 480, 400);
+        VBox root = new VBox(12, judul, kartu, btnKembali);
+        root.setAlignment(Pos.TOP_CENTER);
+        root.setPadding(new Insets(24));
+        root.setStyle(STYLE_LATAR);
+        tampilkan(root, 480, 480);
     }
 
-    private void login(String peran, String username, String password) throws InputTidakValidException {
+    // Satu login: otomatis dikenali sebagai petugas atau warga
+    private void login(String username, String password) throws InputTidakValidException {
         if (username.isEmpty() || password.isEmpty()) {
             throw new InputTidakValidException("Username dan password wajib diisi!");
         }
-        if (peran.equals("Petugas")) {
-            if (!Ecopoint.petugas.login(username, password)) {
-                throw new InputTidakValidException("Username atau password petugas salah!");
-            }
+        if (Ecopoint.petugas.login(username, password)) {
             tampilkanPetugas();
             return;
         }
@@ -105,7 +150,7 @@ public class EcopointFX extends Application {
                 return;
             }
         }
-        throw new InputTidakValidException("Username atau password warga salah!");
+        throw new InputTidakValidException("Username atau password salah!");
     }
 
     private void daftarAkun(String nama, String username, String password) throws InputTidakValidException {
@@ -129,13 +174,18 @@ public class EcopointFX extends Application {
     private void tampilkanWarga(Warga warga) {
         Label judul = new Label("Halo, " + warga.getNama());
         judul.setFont(Font.font("System", FontWeight.BOLD, 22));
-        Button btnLogout = new Button("Logout");
+        judul.setStyle("-fx-text-fill: white;");
+        Button btnLogout = buatTombolAlt("Logout");
         btnLogout.setOnAction(e -> tampilkanLogin());
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
         HBox atas = new HBox(10, judul, spacer, btnLogout);
+        atas.setAlignment(Pos.CENTER_LEFT);
+        atas.setStyle(STYLE_HEADER);
 
         Label lblInfo = new Label(teksInfoWarga(warga));
+        lblInfo.setStyle(STYLE_KARTU);
+        lblInfo.setMaxWidth(Double.MAX_VALUE);
 
         ComboBox<String> cbPaket = new ComboBox<>();
         for (Paket p : Ecopoint.daftarPaket) {
@@ -145,27 +195,27 @@ public class EcopointFX extends Application {
         cbPaket.getSelectionModel().selectFirst();
         cbPaket.setPrefWidth(380);
 
-        Button btnPilih = new Button("Pilih Paket");
+        Button btnPilih = buatTombol("Pilih Paket");
         btnPilih.setOnAction(e -> jalankan(() -> {
             Paket paket = Ecopoint.daftarPaket[cbPaket.getSelectionModel().getSelectedIndex()];
             warga.pilihPaket(paket);
             Ecopoint.simpan();
             lblInfo.setText(teksInfoWarga(warga));
-            tampilkanPembayaran(warga, paket);     // BARU (sebelumnya info(...))
+            tampilkanPembayaran(warga, paket);
         }));
 
-        VBox root = new VBox(14, atas, lblInfo, new Separator(),
-                new Label("Pilih paket langganan:"), cbPaket, btnPilih);
+        VBox root = new VBox(14, atas, lblInfo, new Label("Pilih paket langganan:"), cbPaket, btnPilih);
         root.setPadding(new Insets(20));
-        tampilkan(root, 520, 380);
+        root.setStyle(STYLE_LATAR);
+        tampilkan(root, 520, 420);
     }
 
-    // BARU - Pop-up pembayaran via DANA + tombol kirim bukti ke WhatsApp petugas
+    // Pop-up pembayaran via DANA + tombol kirim bukti ke WhatsApp petugas
     private void tampilkanPembayaran(Warga warga, Paket paket) {
         TextField tfDana = new TextField(NOMOR_DANA);
         tfDana.setEditable(false);   // tidak bisa diubah, tapi bisa disalin
 
-        Button btnWa = new Button("Kirim Bukti ke WhatsApp Petugas");
+        Button btnWa = buatTombol("Kirim Bukti ke WhatsApp Petugas");
         btnWa.setOnAction(e -> {
             String pesan = "Halo petugas Ecopoint, saya " + warga.getNama()
                     + " (username: " + warga.getUsername() + ") sudah membayar paket "
@@ -204,15 +254,18 @@ public class EcopointFX extends Application {
 
     private void tampilkanPetugas() {
         Label judul = new Label("Ecopoint - Dashboard Petugas");
-        judul.setFont(Font.font("System", FontWeight.BOLD, 24));
+        judul.setFont(Font.font("System", FontWeight.BOLD, 22));
+        judul.setStyle("-fx-text-fill: white;");
         Label petunjuk = new Label("Login sebagai " + Ecopoint.petugas.getNama()
                 + ". Pilih satu warga di tabel, lalu pakai tab di sebelah kanan.");
-        Button btnLogout = new Button("Logout");
+        petunjuk.setStyle("-fx-text-fill: white;");
+        Button btnLogout = buatTombolAlt("Logout");
         btnLogout.setOnAction(e -> tampilkanLogin());
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
         HBox atas = new HBox(10, new VBox(6, judul, petunjuk), spacer, btnLogout);
-        atas.setPadding(new Insets(0, 0, 12, 0));
+        atas.setAlignment(Pos.CENTER_LEFT);
+        atas.setStyle(STYLE_HEADER);
 
         // tabel warga
         tabel = new TableView<>();
@@ -222,9 +275,10 @@ public class EcopointFX extends Application {
                 kolom("Paket", 170, Warga::getStatusPaket),
                 kolom("Saldo Poin", 80, w -> String.valueOf(w.getSaldoPoin())));
         tabel.setPlaceholder(new Label("Belum ada warga terdaftar"));
+        tabel.setStyle("-fx-selection-bar: #2E8B57; -fx-selection-bar-non-focused: #8FC9A5;");
 
         // tab konfirmasi pembayaran
-        Button btnKonfirmasi = new Button("Konfirmasi Pembayaran");
+        Button btnKonfirmasi = buatTombol("Konfirmasi Pembayaran");
         btnKonfirmasi.setOnAction(e -> jalankan(() -> {
             Warga warga = wargaTerpilih();
             Ecopoint.petugas.konfirmasiPembayaran(warga, Ecopoint.kas);
@@ -243,7 +297,7 @@ public class EcopointFX extends Application {
         cbJenis.getSelectionModel().selectFirst();
         TextField tfBerat = new TextField();
         tfBerat.setPromptText("Contoh: 2.5");
-        Button btnSetoran = new Button("Catat Setoran");
+        Button btnSetoran = buatTombol("Catat Setoran");
         btnSetoran.setOnAction(e -> jalankan(() -> {
             Warga warga = wargaTerpilih();
             Stok stok = Ecopoint.daftarStok[cbJenis.getSelectionModel().getSelectedIndex()];
@@ -259,7 +313,7 @@ public class EcopointFX extends Application {
         // tab tukar poin
         TextField tfPoin = new TextField();
         tfPoin.setPromptText("Jumlah poin");
-        Button btnTukar = new Button("Tukar Poin");
+        Button btnTukar = buatTombol("Tukar Poin");
         btnTukar.setOnAction(e -> jalankan(() -> {
             Warga warga = wargaTerpilih();
             int poin = Integer.parseInt(tfPoin.getText().trim());
@@ -291,10 +345,13 @@ public class EcopointFX extends Application {
 
         lblFooter = new Label();
         lblFooter.setPadding(new Insets(10, 0, 0, 0));
+        lblFooter.setStyle("-fx-text-fill: #1B6B3A; -fx-font-weight: bold;");
 
         BorderPane root = new BorderPane();
         root.setPadding(new Insets(16));
+        root.setStyle(STYLE_LATAR);
         root.setTop(atas);
+        BorderPane.setMargin(atas, new Insets(0, 0, 12, 0));
         root.setCenter(tengah);
         root.setBottom(lblFooter);
 

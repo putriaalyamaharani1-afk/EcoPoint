@@ -9,6 +9,8 @@ public class Warga extends User {
     private LocalDate tanggalBerakhir;
 
     public static int totalWarga = 0;
+    
+    public static final int MINIMAL_TUKAR = 5000;
 
     public Warga(String username, String password, String nama) {
         super(username, password, nama);
@@ -42,9 +44,9 @@ public class Warga extends User {
         saldoPoin += paket.getBonusPoin();
     }
 
-    public void tukarPoin(int poin) throws InputTidakValidException {
-        if (poin <= 0) {
-            throw new InputTidakValidException("Poin harus lebih dari 0!");
+        public void tukarPoin(int poin) throws InputTidakValidException {
+        if (poin < MINIMAL_TUKAR) {
+            throw new InputTidakValidException("Minimal penukaran " + MINIMAL_TUKAR + " poin!");
         }
         if (poin > saldoPoin) {
             throw new InputTidakValidException("Saldo poin tidak cukup! Saldo: " + saldoPoin);
@@ -65,6 +67,6 @@ public class Warga extends User {
         return "Belum ada";
     }
 
-    @Override
+    @Override // hanya bisa di akses di dalam clas turunan
     public String getPeran() { return "Warga"; }
 }
